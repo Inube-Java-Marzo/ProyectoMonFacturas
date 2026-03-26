@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Facturas</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <style>
+        .bg-mi-color {
+            background-color: #3e2c40 !important;
+        }
+        .btn-mi-color {
+            background-color: #3e2c40;
+            color: white;
+            border: none;
+
+        }
+        .btn-mi-color1  {
+            background-color: #98769c;
+            color: white;
+            border: none;
+
+        }
+        .btn-mi-color2  {
+            background-color: #efa7f1f8;
+            color: white;
+            border: none;
+
+        }
+
+        .btn-mi-color:hover {
+            background-color:  #2d2c30;
+            color: white;
+        }
+        .btn-mi-color1:hover{
+            background-color: #2d2c30;
+            color: white;
+        }
+        .btn-mi-color2:hover {
+            background-color: #2d2c30;
+            color: white;
+
+        }
+        .inactive{
+            opacity:0.6;
+        }
+        tbody tr:hover{
+            background-color: #f0f8ff;
+        }
+        th{
+            text-align:center;
+        }
+        .action-btn{
+            margin-right:4px;
+        }
+
+    </style>
+</head>
+<body>
+<div th:replace="layout/navbar :: navbar"></div>
+<div class="container mt-4">
+    <h2>Listado de facturas</h2>
+    <div class="mb-3">
+
+        <a href="/web/facturas/new" class="btn btn-mi-color">Agregar factura</a>
+        <a th:href="@{/web/facturas}" class="btn btn-secondary">Todos</a>
+        <a th:href="@{/web/facturas/activos}" class="btn btn-mi-color1">Activas</a>
+        <a th:href="@{/web/facturas/inactivos}" class="btn btn-mi-color2">Inactivas</a>
+    </div>
+
+    <table class="table table-bordered table-striped">
+        <thead class="table-dark">
+        <tr>
+            <th>Folio</th>
+            <th>Cliente</th>
+            <th>Monto Total</th>
+            <th>Monto Pagado</th>
+            <th>Monto restante</th>
+            <th>Año</th>
+            <th>Fecha de factura</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+
+        </tr>
+        </thead>
+        <tbody>
+            <tr th:each="fac : ${facturas}" th:classappend="${fac.activo == 0} ? 'inactive'" >
+                <td th:text="${fac.folio}"></td>
+                <td th:text="${fac.cliente != null ?
+                    fac.cliente.nombre + ' ' + fac.cliente.apellidoPaterno : 'Sin cliente'}">
+                </td>
+                <td th:text="${fac.montoTotal}"></td>
+                <td th:text="${montosPagados.getOrDefault(fac.idFactura, 0)}"></td>
+
+                <td th:text="${montosRestantes.getOrDefault(fac.idFactura, 0)}"></td>
+                <td th:text="${fac.anio}"></td>
+                <td th:text="${fac.fechaFactura}"></td>
+                <td class="text-center">
+                    <span th:text="${fac.activo == 1 ? 'Sí' : 'No'}"
+                    th:class="${fac.activo == 0 ? 'text-danger fw-bold' : 'fw-bold'}">
+                    </span>
+                </td>
+
+                <td>
+                    <a th:href="@{/web/facturas/edit/{id}(id=${fac.idFactura})}"
+                        class="btn btn-sm btn-mi-color">Editar</a>
+
+                    <a th:if="${fac.activo == 1}"
+                   th:href="@{/web/facturas/inactivar/{id}(id=${fac.idFactura})}"
+                   class="btn btn-warning btn-sm">Inactivar</a>
+
+                    <a th:if="${fac.activo == 0}"
+                        th:href="@{/web/facturas/activar/{id}(id=${fac.idFactura})}"
+                        class="btn btn-success btn-sm">Activar</a>
+
+
+                    <!-- VER PAGOS -->
+                    <a th:href="@{/web/pagos/factura/{id}(id=${fac.idFactura})}"
+                       class="btn btn-secondary btn-sm">
+                        Ver pagos
+                    </a>
+
+                    <!-- AGREGAR PAGO -->
+                    <a th:if="${fac.activo == 1 and @pagoService.calcularSaldo(fac.idFactura) > 0}" th:href="@{/web/pagos/new/{idFactura}(idFactura=${fac.idFactura})}"
+                       class="btn btn-mi-color1 btn-sm mt-1">
+                        Agregar pago
+                    </a>
+
+
+                    <span th:if="${@pagoService.calcularSaldo(fac.idFactura) == 0}"
+                          class="badge bg-mi-color">
+                        Pagada
+                    </span>
+            </td>
+
+        </tr>
+        <!-- Mensaje si no hay registros -->
+        <tr th:if="${#lists.isEmpty(facturas)}">
+            <td colspan="4" class="text-center">No hay facturas registrados.</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+</body>
+</html>

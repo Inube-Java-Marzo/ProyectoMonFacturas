@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Listado de Teléfonos</title>
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"/>
+  <style>
+    .bg-mi-color {
+      background-color: #3e2c40 !important;
+    }
+    .btn-mi-color {
+      background-color: #3e2c40;
+      color: white;
+      border: none;
+
+    }
+    .btn-mi-color1  {
+      background-color: #98769c;
+      color: white;
+      border: none;
+
+    }
+    .btn-mi-color2  {
+      background-color: #efa7f1f8;
+      color: white;
+      border: none;
+
+    }
+
+    .btn-mi-color:hover {
+      background-color:  #2d2c30;
+      color: white;
+    }
+    .btn-mi-color1:hover{
+      background-color: #2d2c30;
+      color: white;
+    }
+    .btn-mi-color2:hover {
+      background-color: #2d2c30;
+      color: white;
+
+    }
+    .inactive{
+      opacity:0.6;
+    }
+    tbody tr:hover{
+      background-color: #f0f8ff;
+    }
+    th{
+      text-align:center;
+    }
+    .action-btn{
+      margin-right:4px;
+    }
+
+  </style>
+</head>
+<body>
+<div th:replace="layout/navbar :: navbar"></div>
+
+<div class="container mt-4">
+  <h2>Listado de Teléfonos</h2>
+
+  <div class="mb-3">
+    <a href="/web/telefonos/new" class="btn btn-mi-color1">Agregar telefono</a>
+    <a th:href="@{/web/telefonos}" class="btn btn-secondary">Todos</a>
+    <a th:href="@{/web/telefonos/activos}" class="btn btn-mi-color2">Activos</a>
+    <a th:href="@{/web/telefonos/inactivos}" class="btn btn-warning">Inactivos</a>
+  </div>
+
+  <table class="table table-bordered table-striped">
+    <thead class="bg-mi-color">
+    <tr>
+      <th>ID Teléfono</th>
+      <th>Número</th>
+      <th>Cliente</th>
+      <th>Estado</th>
+      <th>Acciones</th>
+
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="tel : ${telefonos}" th:classappend="${tel.activo == 0} ? 'inactive'" >
+      <td th:text="${tel.idTelefono}"></td>
+      <td th:text="${tel.telefono}"></td>
+      <td th:text="${tel.cliente != null ?
+                    tel.cliente.nombre + ' ' + tel.cliente.apellidoPaterno : 'Sin cliente'}">
+      </td>
+
+    <td class="text-center">
+      <span th:text="${tel.activo == 1 ? 'Sí' : 'No'}"
+          th:class="${tel.activo == 0 ? 'text-danger fw-bold' : 'fw-bold'}">
+      </span>
+    </td>
+    <td>
+      <a th:href="@{/web/telefonos/edit/{id}(id=${tel.idTelefono})}"
+         class="btn btn-sm btn-mi-color">Editar</a>
+
+      <a th:if="${tel.activo == 1}"
+         th:href="@{/web/telefonos/inactivar/{id}(id=${tel.idTelefono})}"
+         class="btn btn-warning btn-sm">Inactivar</a>
+
+      <a th:if="${tel.activo == 0}"
+         th:href="@{/web/telefonos/activar/{id}(id=${tel.idTelefono})}"
+         class="btn btn-success btn-sm">Activar</a>
+    </td>
+
+    </tr>
+    <!-- Mensaje si no hay registros -->
+    <tr th:if="${#lists.isEmpty(telefonos)}">
+      <td colspan="4" class="text-center">No hay teléfonos registrados.</td>
+    </tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>
